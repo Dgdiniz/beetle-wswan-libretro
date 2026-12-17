@@ -649,7 +649,9 @@ static int Load(const uint8_t *data, size_t size)
       case 0x50: eeprom_size = 1024; break;
    }
 
-   if((header[8] | (header[9] << 8)) == 0x8de1 && (header[0]==0x01)&&(header[2]==0x27)) /* Detective Conan */
+   /* The patch writes near the end of a 1 MiB image: an image this header
+    * names that is smaller would be written past its end. */
+   if((header[8] | (header[9] << 8)) == 0x8de1 && (header[0]==0x01)&&(header[2]==0x27) && rom_size > 0xfffec) /* Detective Conan */
    {
       /* WS cpu is using cache/pipeline or there's protected ROM bank where pointing CS */
       wsCartROM[0xfffe8]=0xea;
