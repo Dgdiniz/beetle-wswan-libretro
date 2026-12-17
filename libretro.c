@@ -1,4 +1,5 @@
 #include <sys/types.h>
+#include <time.h>
 
 #include <libretro.h>
 #include <retro_math.h>
@@ -542,11 +543,48 @@ static uint32 lr_crc32(uint32 crc, const uint8 *data, size_t len)
    return ~crc;
 }
 
+/* The local time the cartridge clock starts from: the frontend's
+ * calendar time when it offers one, so that every instance a frontend
+ * starts on the same clock starts the same machine (netplay, input
+ * replays); the host clock otherwise. */
+static struct tm *rtc_start_time(struct tm *local)
+{
+   struct retro_calendar_time_interface calendar;
+   struct retro_calendar_time start;
+   struct tm *broken = NULL;
+   time_t seconds;
+
+   memset(&calendar, 0, sizeof(calendar));
+   calendar.interface_version = RETRO_CALENDAR_TIME_INTERFACE_VERSION;
+
+   if(environ_cb
+         && environ_cb(RETRO_ENVIRONMENT_GET_CALENDAR_TIME_INTERFACE, &calendar)
+         && calendar.interface_version >= 1
+         && calendar.get_start_time
+         && calendar.get_start_time(&start))
+   {
+      /* Local time is the UTC time plus the offset, read as UTC. */
+      seconds = (time_t)(start.sec + start.utc_offset);
+      broken  = gmtime(&seconds);
+   }
+   else
+   {
+      seconds = time(NULL);
+      broken  = localtime(&seconds);
+   }
+
+   if(!broken)
+      return NULL;
+   *local = *broken;
+   return local;
+}
+
 static int Load(const uint8_t *data, size_t size)
 {
    uint32 pow_size      = 0;
    uint32 real_rom_size = 0;
    uint8 header[10];
+   struct tm rtc_start;
 
    if(size < 65536)
       return 0;
@@ -637,7 +675,7 @@ static int Load(const uint8_t *data, size_t size)
 
    WSwan_SoundInit();
 
-   WSwan_RTCInit();
+   WSwan_RTCInit(rtc_start_time(&rtc_start));
 
    lrav_reset();
 

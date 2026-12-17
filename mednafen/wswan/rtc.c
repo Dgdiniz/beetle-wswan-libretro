@@ -178,14 +178,12 @@ void WSwan_RTCClock(uint32 cycles)
    }
 }
 
-/* Called once at game load; seeds the emulated RTC from the host
- * clock. Everything afterwards advances only by emulated cycles,
- * so runahead/netplay/movies stay deterministic within a session. */
-void WSwan_RTCInit(void)
+/* Called once at game load; seeds the emulated RTC from the local
+ * time it is given (the frontend's calendar time, or the host clock).
+ * Everything afterwards advances only by emulated cycles, so
+ * runahead/netplay/movies stay deterministic within a session. */
+void WSwan_RTCInit(const struct tm *toom)
 {
-   time_t long_time = time(NULL);
-   struct tm *toom  = localtime(&long_time);
-
    RTC.sec  = 0x00;
    RTC.min  = 0x00;
    RTC.hour = 0x00;
