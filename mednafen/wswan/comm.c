@@ -114,7 +114,18 @@ int Comm_StateAction(StateMem *sm, int load, int data_only)
       { 0, 0, 0, 0 }
    };
 
-   if(!MDFNSS_StateAction(sm, load, data_only, StateRegs, "COMM", false))
+   /* A state an older core wrote has no serial port section: the port
+    * then loads as at reset. */
+   if(load)
+   {
+      SendBuf     = 0x00;
+      RecvBuf     = 0x00;
+      SendLatched = false;
+      RecvLatched = false;
+      Control     = 0x00;
+   }
+
+   if(!MDFNSS_StateAction(sm, load, data_only, StateRegs, "COMM", true))
       return 0;
 
    if(load)

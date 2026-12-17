@@ -411,7 +411,7 @@ static int ReadStateChunk(StateMem *st, SFORMAT *sf, int size)
 }
 
 static int MDFNSS_StateAction_internal(StateMem *st, int load, int data_only,
-      struct SSDescriptor *section)
+      struct SSDescriptor *section, bool optional)
 {
    if(load)
    {
@@ -446,8 +446,11 @@ static int MDFNSS_StateAction_internal(StateMem *st, int load, int data_only,
       if(smem_seek(st, -total, SSEEK_CUR) < 0)
          return(0);
 
-      if(!found) // Not found.  We are sad!
-         return(0);
+      /* Not found: a section the caller marks optional may be missing
+       * from a state an older core wrote, and the caller keeps the values
+       * it set before; any other is an error. */
+      if(!found)
+         return(optional ? 1 : 0);
    }
    else
    {
@@ -466,7 +469,7 @@ int MDFNSS_StateAction(void *st_p, int load, int data_only, SFORMAT *sf, const c
    love.sf        = sf;
    love.name      = name;
 
-   return MDFNSS_StateAction_internal(st, load, 0, &love);
+   return MDFNSS_StateAction_internal(st, load, 0, &love, optional);
 }
 
 int MDFNSS_SaveSM(void *st_p, int a, int b, const void*c, const void*d, const void*e)
