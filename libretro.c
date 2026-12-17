@@ -750,6 +750,12 @@ int StateAction(StateMem *sm, int load, int data_only)
          if(lrav_60hz_pos > 0)
             memcpy(lrav_60hz_stage, retro_60hz_audio.samples_buf,
                   lrav_60hz_pos * sizeof(int16_t));
+         /* The rest of the stage still holds what an earlier state left
+          * there: clear it, so that a state depends on the machine alone
+          * and two instances in the same state save the same bytes. */
+         if(lrav_60hz_pos < 8192)
+            memset(lrav_60hz_stage + lrav_60hz_pos, 0,
+                  (8192 - lrav_60hz_pos) * sizeof(int16_t));
       }
       else
       {
