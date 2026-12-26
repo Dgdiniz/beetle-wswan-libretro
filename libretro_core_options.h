@@ -280,11 +280,12 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       NULL,
       NULL,
       {
+         { "not_set", "Not Set" },
          { "female", "Female" },
          { "male",   "Male" },
          { NULL, NULL },
       },
-      "female",
+      "not_set",
    },
    {
       "wswan_blood",
@@ -294,13 +295,14 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       NULL,
       NULL,
       {
+         { "not_set", "Not Set" },
          { "o",  "O" },
          { "a",  "A" },
          { "b",  "B" },
          { "ab", "AB" },
          { NULL, NULL },
       },
-      "o",
+      "not_set",
    },
    {
       "wswan_rotate_display",

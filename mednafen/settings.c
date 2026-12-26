@@ -26,8 +26,9 @@
 uint32_t setting_wswan_byear    = 1989;
 uint32_t setting_wswan_bmonth   = 6;
 uint32_t setting_wswan_bday     = 23;
-uint32_t setting_wswan_sex      = 2; /* female */
-uint32_t setting_wswan_blood    = 3; /* O */
+/* A console leaves the factory with neither set. */
+uint32_t setting_wswan_sex      = 0;
+uint32_t setting_wswan_blood    = 0;
 uint32_t setting_wswan_language = 1; /* english */
 char setting_wswan_name[17]     = "Mednafen";
 

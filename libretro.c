@@ -959,20 +959,26 @@ static void check_variables(int startup)
 
       var.key   = "wswan_sex";
       var.value = NULL;
-      setting_wswan_sex = 2;
+      setting_wswan_sex = 0;
       if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+      {
          if (!strcmp(var.value, "male"))
             setting_wswan_sex = 1;
+         else if (!strcmp(var.value, "female"))
+            setting_wswan_sex = 2;
+      }
 
       var.key   = "wswan_blood";
       var.value = NULL;
-      setting_wswan_blood = 3;
+      setting_wswan_blood = 0;
       if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
       {
          if (!strcmp(var.value, "a"))
             setting_wswan_blood = 1;
          else if (!strcmp(var.value, "b"))
             setting_wswan_blood = 2;
+         else if (!strcmp(var.value, "o"))
+            setting_wswan_blood = 3;
          else if (!strcmp(var.value, "ab"))
             setting_wswan_blood = 4;
       }
